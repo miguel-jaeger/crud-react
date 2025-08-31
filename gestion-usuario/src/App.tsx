@@ -1,35 +1,59 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import RegistroForm from './RegistroForm.tsx';
+import UsuariosTabla from './UsuariosTabla.tsx';
+import type { Usuario } from './types.ts';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  // Inicializamos el estado 'usuarios' directamente desde localStorage
+  const [usuarios, setUsuarios] = useState<Usuario[]>(() => {
+    // Intentamos obtener los datos del localStorage
+    const storedUsers = localStorage.getItem('usuarios');
+    // Si hay datos, los parseamos y los retornamos. Si no, retornamos un array vacío.
+    return storedUsers ? JSON.parse(storedUsers) : [];
+  });
+  
+  const [editIndex, setEditIndex] = useState<number | null>(null);
+  const [formData, setFormData] = useState<Usuario | null>(null);
+
+  // Este useEffect solo se encarga de GUARDAR los datos cuando 'usuarios' cambia
+  useEffect(() => {
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+  }, [usuarios]);
+
+  const handleSave = (usuario: Usuario) => {
+    const newUsuarios = [...usuarios];
+    if (editIndex !== null) {
+      newUsuarios[editIndex] = usuario;
+      setEditIndex(null);
+    } else {
+      newUsuarios.push(usuario);
+    }
+    setUsuarios(newUsuarios);
+    setFormData(null);
+  };
+
+  const handleEdit = (index: number) => {
+    setEditIndex(index);
+    setFormData(usuarios[index]);
+  };
+
+  const handleDelete = (index: number) => {
+    const newUsuarios = usuarios.filter((_, i) => i !== index);
+    setUsuarios(newUsuarios);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="container py-4">
+      <h1 className="mb-4 text-center">Registro de Usuarios</h1>
+      <div className="d-flex justify-content-center">
+        <RegistroForm onSave={handleSave} editData={formData} />
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+      <div className="table-responsive mt-5">
+        <UsuariosTabla usuarios={usuarios} onEdit={handleEdit} onDelete={handleDelete} />
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
