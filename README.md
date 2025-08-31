@@ -13,7 +13,7 @@ Este proyecto es la migración de una página web estática a una aplicación de
     Abre tu terminal y ejecuta el siguiente comando. Esto iniciará el asistente de Vite para configurar tu proyecto. Sigue las instrucciones y elige:
     * **Project name**: `registro-app`
     * **Framework**: `React`
-    * **Variant**: `JavaScript`
+    * **Variant**: `TypeScript`
 
     ```bash
     npm create vite@latest
